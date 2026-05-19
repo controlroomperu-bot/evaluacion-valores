@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación de Valores - ORYGEN PERÚ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-content">
+        <div class="logo">Orygen<span></span></div>
+        <div class="header-text">
+            <h1>Evaluación de Valores</h1>
+            <p>Sistema de Registro de Acciones y Desempeño</p>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <nav class="nav-tabs">
+        <a href="/" class="tab active">Registro de Evaluaciones</a>
+        <a href="/estadisticas" class="tab">Estadísticas de Valores</a>
+    </nav>
+    <div class="table-wrapper">
+        <table id="eval-table">
+            <thead>
+                <tr>
+                    <th class="sticky-col">Valor</th>
+                    <th class="indicator-col">Indicador</th>
+                    {% for member in team %}
+                    <th class="member-col">
+                        <div class="member-name">{{ member }}</div>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for valor, indicadores in criteria.items() %}
+                    {% for indicador in indicadores %}
+                    <tr>
+                        {% if loop.first %}
+                        <td class="valor-cell sticky-col" rowspan="{{ indicadores|length }}">
+                            <div class="valor-text">{{ valor }}</div>
+                        </td>
+                        {% endif %}
+                        <td class="indicator-cell">{{ indicador }}</td>
+                        {% for member in team %}
+                        <td class="action-cell"
+                            data-colaborador="{{ member }}"
+                            data-valor="{{ valor }}"
+                            data-indicador="{{ indicador }}"
+                            onclick="openModal(this)">
+                            <div class="cell-content"></div>
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <section class="legend-section">
+        <h2>Registro de Acciones</h2>
+        <table class="legend-table">
+            <thead>
+                <tr>
+                    <th style="width: 80px; text-align: center;">ID</th>
+                    <th style="width: 120px;">Fecha</th>
+                    <th>Descripción de la Acción</th>
+                    <th style="width: 120px; text-align: center;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="legend-tbody">
+                <!-- Dynamic Content -->
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-title">Registrar Nueva Acción</h3>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="info-box">
+                <p><strong>Valor:</strong> <span id="modal-valor-txt"></span></p>
+                <p><strong>Indicador:</strong> <span id="modal-indicador-txt"></span></p>
+            </div>
+            
+            <div class="form-group">
+                <label>Colaboradores involucrados:</label>
+                <div class="checkbox-grid">
+                    {% for member in team %}
+                    <label class="checkbox-btn">
+                        <input type="checkbox" name="colaboradores" value="{{ member }}">
+                        <div class="btn-content">{{ member }}</div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="action-date">Fecha de la acción:</label>
+                <input type="date" id="action-date" class="date-input">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Descripción de la acción:</label>
+                <textarea id="description" placeholder="Describe la acción (Ej: Implementaron señales en PI Vision para mejorar disponibilidad)..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+            <button class="btn-primary" onclick="saveAction()" id="btn-save">Guardar Acción</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
